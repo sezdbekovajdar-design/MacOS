@@ -1,0 +1,604 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TendikOS</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+<style>
+  :root{
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: "SF Mono", Monaco, "Courier New", monospace;
+  }
+  html,body{
+    margin:0; padding:0; width:100%; height:100%;
+    background:#000; overflow:hidden;
+    font-family:var(--font-sans);
+  }
+  button, input{ font-family:var(--font-sans); }
+  #tos-root button{
+    border:0.5px solid rgba(0,0,0,.2); background:#fff; border-radius:6px;
+    padding:6px 10px; cursor:pointer; font-size:13px;
+  }
+  #tos-root button:hover{ background:#f2f2f2; }
+  #tos-root input{
+    border:0.5px solid rgba(0,0,0,.2); border-radius:6px; padding:7px 10px;
+    font-size:13px; outline:none;
+  }
+  #tos-root input:focus{ border-color:#378ADD; }
+</style>
+</head>
+<body>
+ 
+<div id="tos-root" style="position:relative; width:100vw; height:100vh; overflow:hidden; background:#000; user-select:none;">
+ 
+  <div id="tos-boot" style="position:absolute; inset:0; background:#000; display:flex; flex-direction:column; align-items:center; justify-content:center; z-index:1000; gap:22px;">
+    <i class="ti ti-brand-apple" style="font-size:64px; color:#eee;" aria-hidden="true"></i>
+    <div style="width:180px; height:4px; background:#333; border-radius:2px; overflow:hidden;">
+      <div id="tos-boot-bar" style="width:0%; height:100%; background:#eee; border-radius:2px; transition:width .3s linear;"></div>
+    </div>
+    <span style="color:#888; font-size:12px;">TendikOS запускается...</span>
+  </div>
+ 
+  <div id="tos-desktop" style="position:absolute; inset:0; background:linear-gradient(180deg,#12213f 0%,#22406e 40%,#4d729f 100%); opacity:0;">
+ 
+    <div style="position:absolute; inset:0; opacity:.5; background:radial-gradient(1200px 500px at 50% 100%, rgba(255,255,255,.15), transparent 60%); pointer-events:none;"></div>
+ 
+    <div id="tos-menubar" style="position:absolute; top:0; left:0; right:0; height:26px; background:rgba(255,255,255,.6); backdrop-filter:blur(10px); display:flex; align-items:center; padding:0 12px; font-size:12.5px; color:#1c1c1c; gap:16px; z-index:80; border-bottom:0.5px solid rgba(0,0,0,.08);">
+      <span id="tos-apple" style="cursor:pointer; padding:2px 6px; border-radius:4px;"><i class="ti ti-apple" style="font-size:15px;" aria-hidden="true"></i></span>
+      <span id="tos-active-app" style="font-weight:600;">TendikOS</span>
+      <span class="tos-mtop" style="cursor:pointer; padding:2px 6px; border-radius:4px;">Файл</span>
+      <span class="tos-mtop" style="cursor:pointer; padding:2px 6px; border-radius:4px;">Правка</span>
+      <span class="tos-mtop" style="cursor:pointer; padding:2px 6px; border-radius:4px;">Вид</span>
+      <span class="tos-mtop" style="cursor:pointer; padding:2px 6px; border-radius:4px;">Окно</span>
+      <span style="margin-left:auto; display:flex; align-items:center; gap:14px;">
+        <i id="tos-vol-btn" class="ti ti-volume" style="font-size:14px; cursor:pointer;" aria-hidden="true"></i>
+        <i id="tos-spotlight-btn" class="ti ti-search" style="font-size:14px; cursor:pointer;" aria-hidden="true"></i>
+        <i class="ti ti-wifi" style="font-size:14px;" aria-hidden="true"></i>
+        <span id="tos-clock" style="font-variant-numeric:tabular-nums; cursor:pointer;">12:04</span>
+      </span>
+    </div>
+ 
+    <div id="tos-appmenu" style="position:absolute; top:26px; left:12px; display:none; background:rgba(255,255,255,.97); border-radius:8px; box-shadow:0 10px 30px rgba(0,0,0,.3); padding:6px; z-index:200; min-width:180px; font-size:12.5px;">
+      <div class="tos-appmenu-item" data-act="about" style="padding:6px 10px; border-radius:5px; cursor:pointer;">Об этой TendikOS</div>
+      <div style="height:1px; background:#eee; margin:4px 0;"></div>
+      <div class="tos-appmenu-item" data-act="settings" style="padding:6px 10px; border-radius:5px; cursor:pointer;">Системные настройки...</div>
+      <div style="height:1px; background:#eee; margin:4px 0;"></div>
+      <div class="tos-appmenu-item" data-act="restart" style="padding:6px 10px; border-radius:5px; cursor:pointer;">Перезагрузить...</div>
+    </div>
+ 
+    <div id="tos-spotlight-wrap" style="display:none; position:absolute; top:70px; left:50%; transform:translateX(-50%); width:420px; z-index:300;">
+      <div style="background:rgba(255,255,255,.97); border-radius:12px; box-shadow:0 20px 60px rgba(0,0,0,.4); padding:10px 14px; display:flex; align-items:center; gap:10px;">
+        <i class="ti ti-search" style="font-size:18px; color:#888;" aria-hidden="true"></i>
+        <input id="tos-spotlight-input" placeholder="Поиск в TendikOS" style="flex:1; border:none; outline:none; font-size:16px; background:transparent;"/>
+      </div>
+      <div id="tos-spotlight-results" style="background:rgba(255,255,255,.97); border-radius:10px; margin-top:6px; box-shadow:0 10px 30px rgba(0,0,0,.3); overflow:hidden; display:none;"></div>
+    </div>
+ 
+    <div id="tos-vol-hud" style="display:none; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); background:rgba(30,30,30,.85); border-radius:14px; padding:18px 22px; z-index:400; text-align:center;">
+      <i id="tos-vol-hud-icon" class="ti ti-volume" style="font-size:26px; color:#fff;" aria-hidden="true"></i>
+      <div style="width:120px; height:4px; background:#555; border-radius:2px; margin-top:10px; overflow:hidden;"><div id="tos-vol-hud-bar" style="width:70%; height:100%; background:#fff;"></div></div>
+    </div>
+ 
+    <div id="tos-icons" style="position:absolute; top:40px; right:18px; display:flex; flex-direction:column; gap:16px; z-index:10;">
+      <div class="tos-dicon" data-win="about" style="display:flex; flex-direction:column; align-items:center; gap:4px; cursor:pointer; width:72px;">
+        <div style="width:44px; height:44px; border-radius:10px; background:rgba(255,255,255,.85); display:flex; align-items:center; justify-content:center;"><i class="ti ti-device-laptop" style="font-size:22px; color:#22406e;" aria-hidden="true"></i></div>
+        <span style="font-size:11px; color:#fff; text-shadow:0 1px 2px rgba(0,0,0,.4); text-align:center;">Об этом Mac</span>
+      </div>
+      <div class="tos-dicon" data-win="garage" style="display:flex; flex-direction:column; align-items:center; gap:4px; cursor:pointer; width:72px;">
+        <div style="width:44px; height:44px; border-radius:10px; background:rgba(255,255,255,.85); display:flex; align-items:center; justify-content:center;"><i class="ti ti-car" style="font-size:22px; color:#D85A30;" aria-hidden="true"></i></div>
+        <span style="font-size:11px; color:#fff; text-shadow:0 1px 2px rgba(0,0,0,.4); text-align:center;">Гараж</span>
+      </div>
+      <div class="tos-dicon" data-win="trash" style="display:flex; flex-direction:column; align-items:center; gap:4px; cursor:pointer; width:72px;">
+        <div style="width:44px; height:44px; border-radius:10px; background:rgba(255,255,255,.85); display:flex; align-items:center; justify-content:center;"><i class="ti ti-trash" style="font-size:22px; color:#5F5E5A;" aria-hidden="true"></i></div>
+        <span style="font-size:11px; color:#fff; text-shadow:0 1px 2px rgba(0,0,0,.4); text-align:center;">Корзина</span>
+      </div>
+    </div>
+ 
+    <div id="tos-windows" style="position:absolute; inset:0; z-index:20;"></div>
+ 
+    <div id="tos-dock" style="position:absolute; bottom:10px; left:50%; transform:translateX(-50%); display:flex; align-items:flex-end; gap:9px; padding:8px 12px; background:rgba(255,255,255,.35); backdrop-filter:blur(14px); border-radius:18px; border:0.5px solid rgba(255,255,255,.4); z-index:60;"></div>
+ 
+  </div>
+</div>
+ 
+<script>
+(function(){
+  var root = document.getElementById('tos-root');
+  var winLayer = document.getElementById('tos-windows');
+  var dock = document.getElementById('tos-dock');
+  var zTop = 100;
+  var volume = 0.35;
+  var muted = false;
+  var audioCtx = null;
+ 
+  function getCtx(){
+    if(!audioCtx){
+      var AC = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AC();
+    }
+    if(audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  }
+  function beep(freq, dur, type, vol){
+    if(muted) return;
+    try{
+      var ctx = getCtx();
+      var osc = ctx.createOscillator();
+      var gain = ctx.createGain();
+      osc.type = type || 'sine';
+      osc.frequency.value = freq;
+      var v = (vol!==undefined?vol:1) * volume;
+      gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(Math.max(v,0.001), ctx.currentTime+0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime+dur);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(); osc.stop(ctx.currentTime+dur);
+    }catch(e){}
+  }
+  function sChime(){ beep(523,0.14,'sine',0.5); setTimeout(function(){beep(659,0.14,'sine',0.5);},110); setTimeout(function(){beep(784,0.22,'sine',0.5);},220); }
+  function sClick(){ beep(1000,0.03,'square',0.25); }
+  function sOpen(){ beep(440,0.08,'sine',0.3); setTimeout(function(){beep(660,0.08,'sine',0.3);},60); }
+  function sClose(){ beep(500,0.09,'sine',0.3); setTimeout(function(){beep(320,0.09,'sine',0.3);},60); }
+  function sTrash(){ beep(200,0.12,'sawtooth',0.2); }
+  function sError(){ beep(180,0.15,'square',0.3); }
+  function sKey(){ beep(1400,0.02,'square',0.12); }
+  function sBoop(){ beep(700,0.05,'triangle',0.25); }
+ 
+  var bootBar = document.getElementById('tos-boot-bar');
+  var bootScreen = document.getElementById('tos-boot');
+  var desktop = document.getElementById('tos-desktop');
+  var pct = 0;
+  var started = false;
+ 
+  function startBoot(){
+    if(started) return;
+    started = true;
+    getCtx();
+    var bootInterval = setInterval(function(){
+      pct += 6 + Math.random()*10;
+      if(pct >= 100){ pct = 100; clearInterval(bootInterval); }
+      bootBar.style.width = pct+'%';
+      if(pct >= 100){
+        sChime();
+        setTimeout(function(){
+          bootScreen.style.transition = 'opacity .5s ease';
+          bootScreen.style.opacity = '0';
+          desktop.style.transition = 'opacity .6s ease';
+          desktop.style.opacity = '1';
+          setTimeout(function(){ bootScreen.style.display='none'; }, 500);
+        }, 350);
+      }
+    }, 220);
+  }
+  bootScreen.addEventListener('click', startBoot);
+  setTimeout(startBoot, 400);
+ 
+  var apps = [
+    {id:'finder', icon:'ti-folder', color:'#378ADD', title:'Finder'},
+    {id:'safari', icon:'ti-compass', color:'#1D9E75', title:'Safari'},
+    {id:'mail', icon:'ti-mail', color:'#D85A30', title:'Почта'},
+    {id:'messages', icon:'ti-message-circle', color:'#639922', title:'Сообщения'},
+    {id:'photos', icon:'ti-photo', color:'#D4537E', title:'Фото'},
+    {id:'music', icon:'ti-music', color:'#993C1D', title:'Музыка'},
+    {id:'calc', icon:'ti-calculator', color:'#5F5E5A', title:'Калькулятор'},
+    {id:'terminal', icon:'ti-terminal-2', color:'#2C2C2A', title:'Терминал'},
+    {id:'garage', icon:'ti-car', color:'#D85A30', title:'Гараж'},
+    {id:'settings', icon:'ti-settings', color:'#7F77DD', title:'Настройки'},
+    {id:'trash', icon:'ti-trash', color:'#5F5E5A', title:'Корзина'}
+  ];
+ 
+  apps.forEach(function(a){
+    var d = document.createElement('div');
+    d.className = 'tos-dockicon';
+    d.dataset.app = a.id;
+    d.title = a.title;
+    d.style.cssText = 'position:relative; width:46px; height:46px; border-radius:11px; background:'+a.color+'; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:transform .12s ease; flex-shrink:0;';
+    d.innerHTML = '<i class="ti '+a.icon+'" style="font-size:22px; color:#fff;" aria-hidden="true"></i><span class="tos-dot" style="display:none; position:absolute; bottom:-6px; width:4px; height:4px; border-radius:50%; background:#fff;"></span>';
+    d.addEventListener('mouseenter', function(){ d.style.transform='translateY(-8px) scale(1.12)'; sBoop(); });
+    d.addEventListener('mouseleave', function(){ d.style.transform='translateY(0) scale(1)'; });
+    d.addEventListener('click', function(){ sOpen(); openWindow(a.id); });
+    dock.appendChild(d);
+  });
+ 
+  document.querySelectorAll('.tos-dicon').forEach(function(el){
+    el.addEventListener('dblclick', function(){ sOpen(); openWindow(el.dataset.win); });
+  });
+ 
+  document.getElementById('tos-apple').addEventListener('click', function(e){ e.stopPropagation(); sClick(); toggleMenu(); });
+  function toggleMenu(force){
+    var m = document.getElementById('tos-appmenu');
+    var show = force !== undefined ? force : (m.style.display === 'none');
+    m.style.display = show ? 'block' : 'none';
+  }
+  document.addEventListener('click', function(e){
+    var m = document.getElementById('tos-appmenu');
+    if(!m.contains(e.target) && e.target.id !== 'tos-apple') m.style.display = 'none';
+  });
+  document.querySelectorAll('.tos-appmenu-item').forEach(function(it){
+    it.addEventListener('mouseenter', function(){ it.style.background='#378ADD'; it.style.color='#fff'; });
+    it.addEventListener('mouseleave', function(){ it.style.background='transparent'; it.style.color='#000'; });
+    it.addEventListener('click', function(){
+      var act = it.dataset.act;
+      sClick(); toggleMenu(false);
+      if(act==='about') openWindow('about');
+      if(act==='settings') openWindow('settings');
+      if(act==='restart') doRestart();
+    });
+  });
+  function doRestart(){
+    sClose();
+    var overlay = document.createElement('div');
+    overlay.style.cssText = 'position:absolute; inset:0; background:#000; z-index:900; display:flex; align-items:center; justify-content:center; color:#888; font-size:12px;';
+    overlay.textContent = 'Перезагрузка...';
+    root.appendChild(overlay);
+    setTimeout(function(){
+      overlay.remove();
+      Object.keys(openWinRefs).forEach(function(k){ var w=document.getElementById('tos-win-'+k); if(w) w.remove(); });
+      openWinRefs = {};
+      document.querySelectorAll('.tos-dot').forEach(function(dot){ dot.style.display='none'; });
+      sChime();
+    }, 1400);
+  }
+ 
+  document.querySelectorAll('.tos-mtop').forEach(function(el){
+    el.addEventListener('click', function(){
+      sClick();
+      el.style.background='rgba(0,0,0,.08)'; el.style.borderRadius='4px';
+      setTimeout(function(){ el.style.background='transparent'; }, 250);
+    });
+  });
+ 
+  var volBtn = document.getElementById('tos-vol-btn');
+  var volHud = document.getElementById('tos-vol-hud');
+  var volHudBar = document.getElementById('tos-vol-hud-bar');
+  var volHudIcon = document.getElementById('tos-vol-hud-icon');
+  function updateVolIcon(){
+    var icon = muted || volume===0 ? 'ti-volume-3' : (volume<0.4 ? 'ti-volume-2' : 'ti-volume');
+    volBtn.className = 'ti '+icon;
+    volHudIcon.className = 'ti '+icon;
+  }
+  volBtn.addEventListener('click', function(){
+    muted = !muted;
+    updateVolIcon();
+    volHudBar.style.width = (muted?0:volume*100)+'%';
+    volHud.style.display='block';
+    if(!muted) beep(880,0.08,'sine',0.4);
+    setTimeout(function(){ volHud.style.display='none'; }, 900);
+  });
+ 
+  var spotlightBtn = document.getElementById('tos-spotlight-btn');
+  var spotlightWrap = document.getElementById('tos-spotlight-wrap');
+  var spotlightInput = document.getElementById('tos-spotlight-input');
+  var spotlightResults = document.getElementById('tos-spotlight-results');
+  spotlightBtn.addEventListener('click', function(){
+    sClick();
+    var show = spotlightWrap.style.display === 'none';
+    spotlightWrap.style.display = show ? 'block' : 'none';
+    if(show) spotlightInput.focus();
+  });
+  spotlightInput.addEventListener('input', function(){
+    sKey();
+    var q = spotlightInput.value.toLowerCase().trim();
+    if(!q){ spotlightResults.style.display='none'; spotlightResults.innerHTML=''; return; }
+    var matches = apps.filter(function(a){ return a.title.toLowerCase().indexOf(q) !== -1; });
+    if(!matches.length){ spotlightResults.style.display='none'; return; }
+    spotlightResults.innerHTML = matches.map(function(a){
+      return '<div class="tos-sr-item" data-app="'+a.id+'" style="display:flex; align-items:center; gap:10px; padding:9px 14px; cursor:pointer; font-size:13px;">'+
+        '<i class="ti '+a.icon+'" style="font-size:16px; color:'+a.color+';" aria-hidden="true"></i>'+a.title+'</div>';
+    }).join('');
+    spotlightResults.style.display = 'block';
+    spotlightResults.querySelectorAll('.tos-sr-item').forEach(function(it){
+      it.addEventListener('mouseenter', function(){ it.style.background='#f0f0f0'; });
+      it.addEventListener('mouseleave', function(){ it.style.background='transparent'; });
+      it.addEventListener('click', function(){
+        sOpen();
+        openWindow(it.dataset.app);
+        spotlightWrap.style.display='none'; spotlightInput.value=''; spotlightResults.innerHTML='';
+      });
+    });
+  });
+ 
+  var openWinRefs = {};
+ 
+  function openWindow(id){
+    var app = apps.find(function(a){ return a.id === id; }) || {id:id, icon:'ti-app-window', color:'#888', title:id};
+    document.getElementById('tos-active-app').textContent = app.title;
+    var dotEl = document.querySelector('.tos-dockicon[data-app="'+id+'"] .tos-dot');
+    if(dotEl) dotEl.style.display = 'block';
+ 
+    var existing = document.getElementById('tos-win-'+id);
+    if(existing){
+      existing.style.display = '';
+      existing.style.zIndex = ++zTop;
+      bounceDock(id);
+      return;
+    }
+    var w = document.createElement('div');
+    w.id = 'tos-win-'+id;
+    var left = 60 + Math.random()*140;
+    var top = 44 + Math.random()*90;
+    w.style.cssText = 'position:absolute; left:'+left+'px; top:'+top+'px; width:440px; min-height:280px; background:#fff; border-radius:10px; box-shadow:0 20px 50px rgba(0,0,0,.35); overflow:hidden; z-index:'+(++zTop)+'; transform:scale(.9); opacity:0; transition:transform .15s ease, opacity .15s ease;';
+    w.innerHTML =
+      '<div class="tos-titlebar" style="height:30px; background:#EDEDED; display:flex; align-items:center; padding:0 10px; gap:8px; cursor:grab; border-bottom:0.5px solid rgba(0,0,0,.1);">'+
+        '<span class="tos-btn-close" style="width:12px; height:12px; border-radius:50%; background:#FF5F57; cursor:pointer;"></span>'+
+        '<span class="tos-btn-min" style="width:12px; height:12px; border-radius:50%; background:#FEBC2E; cursor:pointer;"></span>'+
+        '<span class="tos-btn-max" style="width:12px; height:12px; border-radius:50%; background:#28C840; cursor:pointer;"></span>'+
+        '<span style="flex:1; text-align:center; font-size:12.5px; color:#333; margin-right:36px;">'+app.title+'</span>'+
+      '</div>'+
+      '<div class="tos-body" style="padding:16px; font-size:13px; color:#222; max-height:70vh; overflow:auto;">'+bodyFor(id)+'</div>';
+    winLayer.appendChild(w);
+    openWinRefs[id] = w;
+    requestAnimationFrame(function(){ w.style.transform='scale(1)'; w.style.opacity='1'; });
+ 
+    w.addEventListener('mousedown', function(){ w.style.zIndex = ++zTop; document.getElementById('tos-active-app').textContent = app.title; });
+ 
+    var closeBtn = w.querySelector('.tos-btn-close');
+    var minBtn = w.querySelector('.tos-btn-min');
+    var maxBtn = w.querySelector('.tos-btn-max');
+    closeBtn.addEventListener('click', function(e){
+      e.stopPropagation(); sClose();
+      w.style.transform='scale(.9)'; w.style.opacity='0';
+      setTimeout(function(){ w.remove(); delete openWinRefs[id]; },150);
+      if(dotEl) dotEl.style.display = 'none';
+    });
+    minBtn.addEventListener('click', function(e){ e.stopPropagation(); sBoop(); w.style.display = 'none'; });
+    var maximized = false, prevRect = null;
+    maxBtn.addEventListener('click', function(e){
+      e.stopPropagation(); sBoop();
+      if(!maximized){
+        prevRect = {left:w.style.left, top:w.style.top, width:w.style.width};
+        w.style.left='16px'; w.style.top='34px'; w.style.width = (root.clientWidth-32)+'px';
+        maximized = true;
+      } else {
+        w.style.left = prevRect.left; w.style.top = prevRect.top; w.style.width = prevRect.width;
+        maximized = false;
+      }
+    });
+ 
+    var titlebar = w.querySelector('.tos-titlebar');
+    var drag = null;
+    titlebar.addEventListener('mousedown', function(e){
+      drag = {sx:e.clientX, sy:e.clientY, ol:parseFloat(w.style.left), ot:parseFloat(w.style.top)};
+      titlebar.style.cursor='grabbing';
+    });
+    document.addEventListener('mousemove', function(e){
+      if(!drag) return;
+      var nl = drag.ol + (e.clientX - drag.sx);
+      var nt = drag.ot + (e.clientY - drag.sy);
+      nt = Math.max(28, nt);
+      nl = Math.max(-200, Math.min(nl, root.clientWidth-40));
+      w.style.left = nl+'px'; w.style.top = nt+'px';
+    });
+    document.addEventListener('mouseup', function(){ if(drag){ drag=null; titlebar.style.cursor='grab'; } });
+ 
+    wireInteractive(w, id);
+  }
+ 
+  function bounceDock(id){
+    var el = document.querySelector('.tos-dockicon[data-app="'+id+'"]');
+    if(!el) return;
+    el.style.transform='translateY(-14px) scale(1.15)';
+    setTimeout(function(){ el.style.transform='translateY(0) scale(1)'; }, 200);
+  }
+ 
+  function updateClock(){
+    var el = document.getElementById('tos-clock');
+    var d = new Date();
+    var h = d.getHours()%12; if(h===0) h=12;
+    var m = d.getMinutes()<10 ? '0'+d.getMinutes() : d.getMinutes();
+    el.textContent = h+':'+m;
+  }
+  updateClock(); setInterval(updateClock, 30000);
+  document.getElementById('tos-clock').addEventListener('click', function(){
+    sClick();
+    var el = this; var old = el.textContent; var d = new Date();
+    el.textContent = d.toLocaleDateString('ru-RU', {weekday:'short', day:'numeric', month:'short'});
+    setTimeout(function(){ el.textContent = old; }, 1800);
+  });
+ 
+  function card(inner){ return '<div style="background:#f5f5f3; border-radius:8px; padding:10px 12px;">'+inner+'</div>'; }
+ 
+  function bodyFor(id){
+    if(id==='about') return '<div style="display:flex; gap:14px; align-items:center;">'+
+      '<i class="ti ti-device-laptop" style="font-size:48px; color:#378ADD;" aria-hidden="true"></i>'+
+      '<div><p style="font-weight:600; font-size:16px; margin:0 0 4px;">TendikOS 1.0 Pro</p>'+
+      '<p style="color:#666; margin:0;">Собран для Aidar</p></div></div>'+
+      '<div style="margin-top:14px; display:grid; grid-template-columns:1fr 1fr; gap:8px;">'+
+      card('<p style="margin:0; color:#888; font-size:11px;">Процессор</p><p style="margin:2px 0 0; font-weight:600;">TendikSilicon T2 Pro</p>')+
+      card('<p style="margin:0; color:#888; font-size:11px;">Память</p><p style="margin:2px 0 0; font-weight:600;">32 ГБ</p>')+
+      '</div>';
+ 
+    if(id==='trash') return '<div id="tos-trash-body" style="text-align:center; padding:30px 0; color:#999;"><i class="ti ti-trash" style="font-size:36px;" aria-hidden="true"></i><p style="margin-top:8px;">Корзина пуста</p></div>'+
+      '<button id="tos-empty-trash" style="width:100%; margin-top:10px;">Очистить корзину</button>';
+ 
+    if(id==='garage') return '<div style="display:flex; flex-direction:column; gap:10px;">'+
+      [['KIA K5 2017','#378ADD','ti-car'],['BMW E34 1992','#5F5E5A','ti-car'],['Mercedes Sprinter 1998','#BA7517','ti-truck']].map(function(v){
+        return '<div style="display:flex; align-items:center; gap:10px; padding:10px; background:#f5f5f3; border-radius:8px; cursor:pointer;" class="tos-garage-item">'+
+          '<i class="ti '+v[2]+'" style="font-size:24px; color:'+v[1]+';" aria-hidden="true"></i>'+
+          '<div><p style="margin:0; font-weight:600; font-size:13px;">'+v[0]+'</p><p style="margin:0; color:#888; font-size:11px;">Заведи двигатель</p></div></div>';
+      }).join('')+'</div>';
+ 
+    if(id==='finder'){
+      var items = ['Проекты','Загрузки','Документы','Рабочий стол'];
+      return '<div style="display:flex; gap:14px;">'+
+        '<div style="width:110px; display:flex; flex-direction:column; gap:6px;">'+
+        items.map(function(i){return '<div style="font-size:12px; padding:4px 6px; border-radius:5px; cursor:pointer;" class="tos-finder-item">'+i+'</div>';}).join('')+
+        '</div><div style="flex:1; border-left:0.5px solid #ddd; padding-left:14px; display:grid; grid-template-columns:1fr 1fr; gap:12px;">'+
+        ['tendikos.py','main.html','readme.md','bot_config.json'].map(function(f){
+          return '<div style="display:flex; flex-direction:column; align-items:center; gap:4px; cursor:pointer;" class="tos-file-item"><i class="ti ti-file-text" style="font-size:26px; color:#888;" aria-hidden="true"></i><span style="font-size:11px;">'+f+'</span></div>';
+        }).join('')+'</div></div>';
+    }
+ 
+    if(id==='safari') return '<div style="display:flex; gap:6px; align-items:center; background:#f0f0ee; border-radius:6px; padding:6px 10px; margin-bottom:12px;">'+
+      '<i class="ti ti-lock" style="font-size:13px; color:#888;" aria-hidden="true"></i><span style="font-size:12px; color:#555;">tendikos.local</span></div>'+
+      '<div style="text-align:center; padding:24px 0;"><i class="ti ti-world" style="font-size:40px; color:#1D9E75;" aria-hidden="true"></i>'+
+      '<p style="margin-top:10px; font-weight:600;">Добро пожаловать в TendikOS Pro</p><p style="color:#888; font-size:12px;">Со звуком и загрузкой системы</p></div>';
+ 
+    if(id==='mail'){
+      var mails = [['Aidar','Сборка проекта готова'],['Kanybek','Бот запущен на сервере'],['GitHub','Новый коммит в main']];
+      return mails.map(function(m){
+        return '<div style="padding:8px 6px; border-bottom:0.5px solid #eee; cursor:pointer;" class="tos-mail-item"><p style="margin:0; font-weight:600; font-size:12.5px;">'+m[0]+'</p><p style="margin:0; color:#888; font-size:12px;">'+m[1]+'</p></div>';
+      }).join('');
+    }
+ 
+    if(id==='messages') return '<div id="tos-msg-thread" style="display:flex; flex-direction:column; gap:8px; min-height:80px;">'+
+      '<div style="align-self:flex-start; background:#EDEDED; padding:8px 12px; border-radius:14px; max-width:75%; font-size:12.5px;">Привет! Как дела с проектом?</div>'+
+      '</div><div style="display:flex; gap:6px; margin-top:10px;"><input id="tos-msg-input" placeholder="iMessage" style="flex:1;"/><button id="tos-msg-send">Отправить</button></div>';
+ 
+    if(id==='photos') return '<div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px;">'+
+      ['#7F77DD','#1D9E75','#D85A30','#D4537E','#378ADD','#BA7517'].map(function(c){
+        return '<div style="aspect-ratio:1; border-radius:6px; background:'+c+'; cursor:pointer;" class="tos-photo-item"></div>';
+      }).join('')+'</div>';
+ 
+    if(id==='music') return '<div style="display:flex; align-items:center; gap:12px;">'+
+      '<div id="tos-music-cover" style="width:60px; height:60px; border-radius:8px; background:#993C1D; display:flex; align-items:center; justify-content:center;"><i class="ti ti-disc" style="font-size:28px; color:#fff;" aria-hidden="true"></i></div>'+
+      '<div><p style="margin:0; font-weight:600;">Soviet Synth Mix</p><p id="tos-music-status" style="margin:2px 0 0; color:#888; font-size:12px;">На паузе</p></div></div>'+
+      '<div style="margin-top:16px; display:flex; justify-content:center; gap:18px;">'+
+      '<i class="ti ti-player-skip-back" style="font-size:20px; cursor:pointer;" aria-hidden="true" id="tos-music-back"></i>'+
+      '<i class="ti ti-player-play" style="font-size:22px; cursor:pointer;" aria-hidden="true" id="tos-music-play"></i>'+
+      '<i class="ti ti-player-skip-forward" style="font-size:20px; cursor:pointer;" aria-hidden="true" id="tos-music-fwd"></i></div>';
+ 
+    if(id==='calc') return '<input readonly id="tos-calc-display" value="0" style="width:100%; box-sizing:border-box; text-align:right; font-size:22px; padding:10px; border:none; background:#f5f5f3; border-radius:6px; margin-bottom:10px;"/>'+
+      '<div style="display:grid; grid-template-columns:repeat(4,1fr); gap:6px;">'+
+      ['C','±','%','÷','7','8','9','×','4','5','6','-','1','2','3','+','0','.','='].map(function(k){
+        return '<button class="tos-calc-key" data-k="'+k+'" style="padding:12px 0; font-size:15px;">'+k+'</button>';
+      }).join('')+'</div>';
+ 
+    if(id==='terminal') return '<div id="tos-term-body" style="background:#1c1c1c; color:#5DCAA5; font-family:var(--font-mono,monospace); font-size:12px; padding:10px; border-radius:6px; min-height:160px;">'+
+      '<div>aidar@tendikos ~ % <span style="color:#fff;">whoami</span></div><div>aidar</div>'+
+      '<div style="margin-top:4px;">aidar@tendikos ~ % <span style="color:#fff;">echo "звук работает"</span></div><div>звук работает</div>'+
+      '<div style="margin-top:4px;">aidar@tendikos ~ % <span id="tos-term-cursor">▌</span></div></div>'+
+      '<input id="tos-term-input" placeholder="Введите команду и нажмите Enter" style="width:100%; box-sizing:border-box; margin-top:8px; font-family:var(--font-mono,monospace); font-size:12px;"/>';
+ 
+    if(id==='settings'){
+      var rows = [['ti-wifi','Wi-Fi','Подключено'],['ti-brightness-up','Дисплей','Авто'],['ti-volume','Звук','35%'],['ti-user','Пользователь','Aidar']];
+      return rows.map(function(r,i){
+        return '<div style="display:flex; align-items:center; gap:10px; padding:8px 4px; border-bottom:0.5px solid #eee;" class="tos-setting-row" data-i="'+i+'">'+
+          '<i class="ti '+r[0]+'" style="font-size:18px; color:#555;" aria-hidden="true"></i>'+
+          '<span style="flex:1; font-size:13px;">'+r[1]+'</span>'+
+          '<span class="tos-setting-val" style="color:#888; font-size:12px;">'+r[2]+'</span></div>';
+      }).join('');
+    }
+    return '<p style="color:#888;">Приложение "'+id+'"</p>';
+  }
+ 
+  function wireInteractive(w, id){
+    if(id==='calc'){
+      var disp = w.querySelector('#tos-calc-display');
+      var cur = '0';
+      w.querySelectorAll('.tos-calc-key').forEach(function(btn){
+        btn.addEventListener('click', function(){
+          sKey();
+          var k = btn.dataset.k;
+          if(k==='C'){ cur='0'; }
+          else if(k==='±'){ cur = cur.charAt(0)==='-' ? cur.slice(1) : '-'+cur; }
+          else if(k==='%'){ try{ cur = String(parseFloat(cur)/100); }catch(e){} }
+          else if(k==='='){
+            try{
+              var expr = cur.replace(/×/g,'*').replace(/÷/g,'/');
+              var res = Function('"use strict";return ('+expr+')')();
+              cur = String(Math.round(res*1000)/1000);
+              beep(880,0.06,'sine',0.3);
+            }catch(e){ cur = 'Ошибка'; sError(); }
+          } else {
+            cur = (cur==='0'? '' : cur) + k;
+          }
+          disp.value = cur;
+        });
+      });
+    }
+    if(id==='music'){
+      var playBtn = w.querySelector('#tos-music-play');
+      var status = w.querySelector('#tos-music-status');
+      var cover = w.querySelector('#tos-music-cover');
+      var playing = false;
+      var loopTimer = null;
+      function playNote(){
+        if(!playing) return;
+        var notes = [220,262,294,330,392];
+        beep(notes[Math.floor(Math.random()*notes.length)],0.35,'triangle',0.18);
+        loopTimer = setTimeout(playNote, 400);
+      }
+      playBtn.addEventListener('click', function(){
+        playing = !playing;
+        playBtn.className = playing ? 'ti ti-player-pause' : 'ti ti-player-play';
+        status.textContent = playing ? 'Играет' : 'На паузе';
+        cover.style.opacity = playing ? '1' : '.6';
+        if(playing){ playNote(); } else { clearTimeout(loopTimer); }
+      });
+      w.querySelector('#tos-music-back').addEventListener('click', function(){ sBoop(); flashStatus(status,'Предыдущий трек'); });
+      w.querySelector('#tos-music-fwd').addEventListener('click', function(){ sBoop(); flashStatus(status,'Следующий трек'); });
+      function flashStatus(el,msg){ var old=el.textContent; el.textContent=msg; setTimeout(function(){el.textContent=old;},900); }
+    }
+    if(id==='terminal'){
+      var input = w.querySelector('#tos-term-input');
+      var body = w.querySelector('#tos-term-body');
+      input.addEventListener('keydown', function(e){
+        sKey();
+        if(e.key==='Enter' && input.value.trim()){
+          var cmd = input.value.trim();
+          var out = document.createElement('div');
+          out.style.marginTop='4px';
+          out.innerHTML = 'aidar@tendikos ~ % <span style="color:#fff;">'+cmd.replace(/</g,'&lt;')+'</span>';
+          body.insertBefore(out, body.lastElementChild);
+          if(cmd==='clear'){ body.innerHTML=''; }
+          else { var res=document.createElement('div'); res.textContent='команда не найдена: '+cmd; body.insertBefore(res, body.lastElementChild); sError(); }
+          input.value='';
+          w.querySelector('.tos-body').scrollTop = w.querySelector('.tos-body').scrollHeight;
+        }
+      });
+    }
+    if(id==='messages'){
+      var thread = w.querySelector('#tos-msg-thread');
+      var input = w.querySelector('#tos-msg-input');
+      var send = w.querySelector('#tos-msg-send');
+      function sendMsg(){
+        if(!input.value.trim()) return;
+        sBoop();
+        var b = document.createElement('div');
+        b.style.cssText = 'align-self:flex-end; background:#378ADD; color:#fff; padding:8px 12px; border-radius:14px; max-width:75%; font-size:12.5px;';
+        b.textContent = input.value;
+        thread.appendChild(b);
+        input.value='';
+        w.querySelector('.tos-body').scrollTop = w.querySelector('.tos-body').scrollHeight;
+      }
+      send.addEventListener('click', sendMsg);
+      input.addEventListener('keydown', function(e){ if(e.key==='Enter') sendMsg(); });
+    }
+    if(id==='settings'){
+      w.querySelectorAll('.tos-setting-row').forEach(function(row){
+        row.addEventListener('click', function(){
+          sClick();
+          var val = row.querySelector('.tos-setting-val');
+          var i = row.dataset.i;
+          if(i==='0') val.textContent = val.textContent==='Подключено' ? 'Отключено' : 'Подключено';
+          if(i==='1'){ var opts=['Авто','Ярко','Тускло']; var idx=(opts.indexOf(val.textContent)+1)%opts.length; val.textContent=opts[idx]; }
+          if(i==='2'){ var v=parseInt(val.textContent)||35; v=(v+15)%110; val.textContent=v+'%'; volume=v/100; }
+        });
+      });
+    }
+    if(id==='trash'){
+      var btn = w.querySelector('#tos-empty-trash');
+      var body = w.querySelector('#tos-trash-body');
+      btn.addEventListener('click', function(){
+        sTrash();
+        body.innerHTML = '<i class="ti ti-trash" style="font-size:36px; color:#ccc;" aria-hidden="true"></i><p style="margin-top:8px;">Корзина очищена</p>';
+      });
+    }
+    w.querySelectorAll('.tos-finder-item').forEach(function(it){
+      it.addEventListener('click', function(){
+        sClick();
+        w.querySelectorAll('.tos-finder-item').forEach(function(x){ x.style.background='transparent'; });
+        it.style.background = '#378ADD22';
+      });
+    });
+    w.querySelectorAll('.tos-file-item, .tos-mail-item, .tos-photo-item, .tos-garage-item').forEach(function(it){
+      it.addEventListener('click', function(){ sClick(); it.style.background = '#378ADD22'; setTimeout(function(){ it.style.background='transparent'; },300); });
+    });
+  }
+})();
+</script>
+</body>
+</html>
